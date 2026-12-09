@@ -90,6 +90,8 @@ interface AppState {
   userLocation: { lat: number; lon: number } | null;
   filter: FilterKind;
   settingsOpen: boolean;
+  /** MapLibre failed to initialise (e.g. WebGL unavailable). */
+  mapFailed: boolean;
   toasts: Toast[];
 
   setMap: (map: MLMap | null) => void;
@@ -106,6 +108,7 @@ interface AppState {
   setUserLocation: (loc: { lat: number; lon: number } | null) => void;
   setFilter: (filter: FilterKind) => void;
   setSettingsOpen: (settingsOpen: boolean) => void;
+  setMapFailed: (mapFailed: boolean) => void;
   pushToast: (text: string) => void;
   dismissToast: (id: number) => void;
 }
@@ -129,6 +132,7 @@ export const useAppStore = create<AppState>((set) => ({
   userLocation: null,
   filter: "all",
   settingsOpen: false,
+  mapFailed: false,
   toasts: [],
 
   setMap: (map) => set({ map }),
@@ -191,6 +195,7 @@ export const useAppStore = create<AppState>((set) => ({
   setUserLocation: (userLocation) => set({ userLocation }),
   setFilter: (filter) => set({ filter }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  setMapFailed: (mapFailed) => set({ mapFailed }),
   pushToast: (text) =>
     set((state) => {
       const id = ++toastSeq;

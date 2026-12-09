@@ -47,6 +47,7 @@ export default function MapView() {
   const mapRef = useRef<MLMap | null>(null);
   const [styleError, setStyleError] = useState(false);
   const [webgl] = useState(() => !hasWebGL());
+  const mapFailed = useAppStore((s) => s.mapFailed);
   const setMap = useAppStore((s) => s.setMap);
   const projection = useAppStore((s) => s.projection);
   const showGraticule = useAppStore((s) => s.settings.showGraticule);
@@ -57,13 +58,21 @@ export default function MapView() {
     if (!container) return;
 
     const initial = useAppStore.getState().projection;
-    const map = new MLMap({
-      container,
-      style: MAP_STYLE_URL,
-      center: [DEFAULT_CENTER[0], DEFAULT_CENTER[1]],
-      zoom: DEFAULT_ZOOM,
-      attributionControl: false,
-    });
+    // Some browsers/environments throw from the constructor when WebGL is
+    // unavailable (e.g. locked-down iframes) — show the message, never blank.
+    let map: MLMap;
+    try {
+      map = new MLMap({
+        container,
+        style: MAP_STYLE_URL,
+        center: [DEFAULT_CENTER[0], DEFAULT_CENTER[1]],
+        zoom: DEFAULT_ZOOM,
+        attributionControl: false,
+      });
+    } catch {
+      useAppStore.getState().setMapFailed(true);
+      return;
+    }
     mapRef.current = map;
     setMap(map);
 
@@ -362,7 +371,7 @@ export default function MapView() {
     );
   }, [showGraticule]);
 
-  if (webgl) {
+  if (webgl || mapFailed) {
     return (
       <div className="map map--message" role="alert">
         Your browser does not support WebGL, which this map needs.

@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import ErrorBoundary from "./components/ErrorBoundary";
 import LandingPage from "./landing/LandingPage";
 
 // The map shell (MapLibre is the bulk of the JS) loads only when the
@@ -17,11 +18,21 @@ function isMapPath(): boolean {
 }
 
 export default function App() {
-  return isMapPath() ? (
-    <Suspense fallback={null}>
-      <MapShell />
-    </Suspense>
-  ) : (
-    <LandingPage />
+  return (
+    <ErrorBoundary>
+      {isMapPath() ? (
+        <Suspense
+          fallback={
+            <div className="error-screen" role="status">
+              <p className="error-screen__title">Loading map…</p>
+            </div>
+          }
+        >
+          <MapShell />
+        </Suspense>
+      ) : (
+        <LandingPage />
+      )}
+    </ErrorBoundary>
   );
 }
