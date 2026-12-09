@@ -1,8 +1,24 @@
-# Squawk
+<p align="center">
+  <img src="public/icon.svg" width="88" alt="Squawk app icon" />
+</p>
 
-**Free, installable live flight tracker on a dark 3D globe.** See planes in real time, tap any aircraft for its route, details and photo. Built as a portfolio project: zero cost, no API keys, no accounts, no backend.
+<h1 align="center">Squawk</h1>
 
-**Live demo:** https://squawk-ruddy.vercel.app · **Live map:** https://squawk-ruddy.vercel.app/app
+<p align="center">
+  <strong>Free, installable live flight tracker on a dark 3D globe.</strong><br />
+  See planes in real time, tap any aircraft for its route, details and photo.<br />
+  Built as a portfolio project: zero cost, no API keys, no accounts, no backend.
+</p>
+
+<p align="center">
+  <a href="https://squawk-ruddy.vercel.app"><strong>Live demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://squawk-ruddy.vercel.app/app"><strong>Live map</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/preview.png" alt="Squawk preview — live aircraft on a dark 3D globe" width="820" />
+</p>
 
 ![Globe overview](docs/screenshot-globe.png)
 
