@@ -89,6 +89,7 @@ interface AppState {
   followMode: boolean;
   userLocation: { lat: number; lon: number } | null;
   filter: FilterKind;
+  settingsOpen: boolean;
   toasts: Toast[];
 
   setMap: (map: MLMap | null) => void;
@@ -104,6 +105,7 @@ interface AppState {
   setFollowMode: (followMode: boolean) => void;
   setUserLocation: (loc: { lat: number; lon: number } | null) => void;
   setFilter: (filter: FilterKind) => void;
+  setSettingsOpen: (settingsOpen: boolean) => void;
   pushToast: (text: string) => void;
   dismissToast: (id: number) => void;
 }
@@ -126,6 +128,7 @@ export const useAppStore = create<AppState>((set) => ({
   followMode: false,
   userLocation: null,
   filter: "all",
+  settingsOpen: false,
   toasts: [],
 
   setMap: (map) => set({ map }),
@@ -187,6 +190,7 @@ export const useAppStore = create<AppState>((set) => ({
   setFollowMode: (followMode) => set({ followMode }),
   setUserLocation: (userLocation) => set({ userLocation }),
   setFilter: (filter) => set({ filter }),
+  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   pushToast: (text) =>
     set((state) => {
       const id = ++toastSeq;
