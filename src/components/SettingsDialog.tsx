@@ -8,6 +8,7 @@ import {
 import { useAppStore } from "../store";
 import { useInstallPrompt } from "../hooks/useInstallPrompt";
 import type { Units } from "../types";
+import NetworkDiagnostics from "./NetworkDiagnostics";
 
 function ToggleRow({
   label,
@@ -131,6 +132,9 @@ export default function SettingsDialog() {
             </button>
           </>
         )}
+
+        <p className="label">Connection check</p>
+        <NetworkDiagnostics />
 
         <p className="label">About</p>
         <div className="settings__about">
