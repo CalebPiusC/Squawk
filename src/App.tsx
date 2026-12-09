@@ -1,5 +1,9 @@
+import { Suspense, lazy } from "react";
 import LandingPage from "./landing/LandingPage";
-import MapShell from "./components/MapShell";
+
+// The map shell (MapLibre is the bulk of the JS) loads only when the
+// live map is opened — keeps the landing page fast on mobile (spec 12).
+const MapShell = lazy(() => import("./components/MapShell"));
 
 /**
  * Tiny path router: the landing page lives at / and the live map at /app.
@@ -11,5 +15,11 @@ function isMapPath(): boolean {
 }
 
 export default function App() {
-  return isMapPath() ? <MapShell /> : <LandingPage />;
+  return isMapPath() ? (
+    <Suspense fallback={null}>
+      <MapShell />
+    </Suspense>
+  ) : (
+    <LandingPage />
+  );
 }
