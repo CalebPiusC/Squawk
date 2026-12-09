@@ -48,7 +48,9 @@ export function buildPlaneFeatures(
         track: p.track ?? 0,
         altFt: p.altFt,
         onGround: p.onGround,
-        noTrack: !hasMotion,
+        // 'noTrack' means airborne without heading or speed (drawn north,
+        // muted colour). Ground planes are styled grey via 'onGround'.
+        noTrack: !p.onGround && (p.track === undefined || p.gsKt === undefined),
         emergency: p.emergency,
         military: p.military,
       },

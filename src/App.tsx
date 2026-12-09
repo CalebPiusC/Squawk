@@ -11,7 +11,9 @@ const MapShell = lazy(() => import("./components/MapShell"));
  */
 function isMapPath(): boolean {
   const path = window.location.pathname;
-  return path.startsWith("/app") || window.location.search.includes("hex=");
+  return (
+    path.startsWith("/app") || new URLSearchParams(window.location.search).has("hex")
+  );
 }
 
 export default function App() {
