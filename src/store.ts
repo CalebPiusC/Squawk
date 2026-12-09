@@ -178,15 +178,20 @@ export const useAppStore = create<AppState>((set) => ({
   setFeedError: (feedError) => set({ feedError }),
   setHint: (hint) => set({ hint }),
   select: (hex) =>
-    set((state) => ({
-      selectedHex: hex,
-      // Reset selection-scoped state when the selection changes.
-      selectedSnapshot:
-        hex === state.selectedHex ? state.selectedSnapshot : null,
-      selectedRoute: hex === state.selectedHex ? state.selectedRoute : null,
-      trail: hex === state.selectedHex ? state.trail : [],
-      followMode: hex === state.selectedHex ? state.followMode : false,
-    })),
+    set((state) => {
+      // Snapshot the plane from the current feed immediately so the details
+      // panel fills at once instead of waiting for the next poll.
+      const fresh =
+        hex !== null ? state.planes.find((p) => p.hex === hex) : undefined;
+      const keep = hex === state.selectedHex;
+      return {
+        selectedHex: hex,
+        selectedSnapshot: fresh ?? (keep ? state.selectedSnapshot : null),
+        selectedRoute: keep ? state.selectedRoute : null,
+        trail: keep ? state.trail : [],
+        followMode: keep ? state.followMode : false,
+      };
+    }),
   setSelectedRoute: (selectedRoute) => set({ selectedRoute }),
   recordTrailPoint: (lat, lon) =>
     set((state) => {

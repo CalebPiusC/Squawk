@@ -3,7 +3,7 @@
  * ?hex= URL sync + deep link, trail recording, signal-lost watchdog,
  * follow mode, and keeping the selection/route/trail layers in sync.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Feature, FeatureCollection, LineString, Point } from "geojson";
 import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
 import { HEX_PARAM } from "../config";
@@ -93,13 +93,28 @@ export function useSelection(): void {
     }
   }, [selectedHex]);
 
-  // Deep link on load: ?hex= -> look up, fly to, select. Silently ignore misses.
+  // Deep link on load: ?hex= -> match the live feed first (works offline and
+  // in demo mode), then fall back to a remote lookup. Silently ignore misses.
+  // The parameter is captured on the first render, before the URL-sync effect
+  // above rewrites the address bar.
+  const [deepLinkHex] = useState(
+    () => new URL(window.location.href).searchParams.get(HEX_PARAM)
+  );
+  const planes = useAppStore((s) => s.planes);
   useEffect(() => {
-    if (!map) return;
-    const hex = new URL(window.location.href).searchParams.get(HEX_PARAM);
-    if (!hex || useAppStore.getState().selectedHex) return;
+    if (!map || !deepLinkHex || useAppStore.getState().selectedHex) return;
+    const local = planes.find((p) => p.hex === deepLinkHex);
+    if (local) {
+      map.flyTo({ center: [local.lon, local.lat], zoom: 7, duration: 1800 });
+      useAppStore.getState().select(local.hex);
+    }
+  }, [map, planes, deepLinkHex]);
+
+  useEffect(() => {
+    if (!map || !deepLinkHex || useAppStore.getState().selectedHex) return;
+    if (useAppStore.getState().planes.some((p) => p.hex === deepLinkHex)) return;
     let cancelled = false;
-    void lookupHex(hex)
+    void lookupHex(deepLinkHex)
       .then((planes) => {
         if (cancelled || planes.length === 0) return;
         const p = planes.find((x) => !x.onGround) ?? planes[0];
@@ -113,7 +128,7 @@ export function useSelection(): void {
     return () => {
       cancelled = true;
     };
-  }, [map]);
+  }, [map, deepLinkHex]);
 
   // Record the selected plane's real fixes for the fading trail (6.5).
   useEffect(() => {
