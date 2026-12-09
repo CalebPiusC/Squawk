@@ -64,6 +64,7 @@ export default function Controls() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { longitude, latitude } = pos.coords;
+        useAppStore.getState().setUserLocation({ lat: latitude, lon: longitude });
         map.easeTo({ center: [longitude, latitude], zoom: 7, duration: 1500 });
         const source = map.getSource("user-location") as GeoJSONSource | null;
         if (source) {

@@ -276,6 +276,19 @@ export default function MapView() {
           "circle-stroke-width": 2,
         },
       });
+      // Pulsing red ring on emergency planes (radius animated at 1 Hz).
+      map.addLayer({
+        id: "emergency-ring",
+        type: "circle",
+        source: "planes",
+        filter: ["get", "emergency"],
+        paint: {
+          "circle-radius": 14,
+          "circle-color": "rgba(255,77,77,0.12)",
+          "circle-stroke-color": "#FF4D4D",
+          "circle-stroke-width": 2,
+        },
+      });
 
       // Intro animation, once per session (spec Section 6.1).
       let introDone = true;
