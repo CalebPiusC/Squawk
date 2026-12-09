@@ -92,6 +92,8 @@ interface AppState {
   settingsOpen: boolean;
   /** MapLibre failed to initialise (e.g. WebGL unavailable). */
   mapFailed: boolean;
+  /** Demo mode: simulated traffic, clearly labelled, for offline/preview use. */
+  demo: boolean;
   toasts: Toast[];
 
   setMap: (map: MLMap | null) => void;
@@ -109,6 +111,7 @@ interface AppState {
   setFilter: (filter: FilterKind) => void;
   setSettingsOpen: (settingsOpen: boolean) => void;
   setMapFailed: (mapFailed: boolean) => void;
+  setDemo: (demo: boolean) => void;
   pushToast: (text: string) => void;
   dismissToast: (id: number) => void;
 }
@@ -133,6 +136,7 @@ export const useAppStore = create<AppState>((set) => ({
   filter: "all",
   settingsOpen: false,
   mapFailed: false,
+  demo: false,
   toasts: [],
 
   setMap: (map) => set({ map }),
@@ -196,6 +200,7 @@ export const useAppStore = create<AppState>((set) => ({
   setFilter: (filter) => set({ filter }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   setMapFailed: (mapFailed) => set({ mapFailed }),
+  setDemo: (demo) => set({ demo }),
   pushToast: (text) =>
     set((state) => {
       const id = ++toastSeq;

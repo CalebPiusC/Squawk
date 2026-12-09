@@ -446,6 +446,17 @@ export default function MapView() {
             >
               Continue without tiles
             </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => {
+                useAppStore.getState().setDemo(true);
+                const map = mapRef.current;
+                if (map) map.setStyle(FALLBACK_STYLE);
+              }}
+            >
+              Show demo traffic
+            </button>
           </div>
           <NetworkDiagnostics />
         </div>

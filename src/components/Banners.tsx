@@ -27,6 +27,8 @@ export default function Banners() {
   const planes = useAppStore((s) => s.planes);
   const map = useAppStore((s) => s.map);
   const online = useOnline();
+  const demo = useAppStore((s) => s.demo);
+  const feedError = useAppStore((s) => s.feedError);
   const emergencyPlanes = planes.filter((p) => p.emergency);
   const first = emergencyPlanes[0];
 
@@ -57,6 +59,35 @@ export default function Banners() {
         <div className="banner banner--offline" role="status">
           <IconWarning />
           <span>Offline: live data unavailable</span>
+        </div>
+      )}
+      {demo && (
+        <div className="banner banner--demo" role="status">
+          <IconWarning />
+          <span>Demo: simulated aircraft (not live data)</span>
+          <button
+            type="button"
+            className="banner__action"
+            onClick={() => {
+              useAppStore.getState().setDemo(false);
+              useAppStore.getState().setFeedPlanes([]);
+            }}
+          >
+            Exit demo
+          </button>
+        </div>
+      )}
+      {feedError && online && !demo && (
+        <div className="banner banner--offline" role="status">
+          <IconWarning />
+          <span>Live feed unreachable — retrying</span>
+          <button
+            type="button"
+            className="banner__action"
+            onClick={() => useAppStore.getState().setDemo(true)}
+          >
+            Show demo traffic
+          </button>
         </div>
       )}
     </>

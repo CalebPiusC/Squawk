@@ -15,6 +15,7 @@ import {
   ZOOM_FETCH_SINGLE,
 } from "../config";
 import { fetchLiveArea } from "../lib/flightApi";
+import { demoTick } from "../lib/demo";
 import { haversineNm } from "../lib/geo";
 import type { Plane } from "../types";
 import { useAppStore } from "../store";
@@ -105,6 +106,10 @@ export function useFlightPolling(): void {
 
   useEffect(() => {
     if (!map) return;
+    // Demo traffic via ?demo=1 (also available from the error banners).
+    if (new URLSearchParams(window.location.search).has("demo")) {
+      useAppStore.getState().setDemo(true);
+    }
     let stopped = false;
     let inFlight = false;
     let timer = 0;
@@ -120,6 +125,14 @@ export function useFlightPolling(): void {
     const runRound = async (): Promise<void> => {
       if (stopped || inFlight || document.hidden) return;
       const store = useAppStore.getState();
+      if (store.demo) {
+        // Simulated traffic keeps the whole pipeline exercised (clearly labelled).
+        store.setFeedPlanes(demoTick(map));
+        store.setFeedError(false);
+        store.setHint(null);
+        scheduleNext(POLL_INTERVAL_MS);
+        return;
+      }
       if (map.getZoom() < ZOOM_FETCH_MIN) {
         // Keep the last data on screen, just hint (spec Section 6.3).
         store.setHint("Zoom in to load live planes");
