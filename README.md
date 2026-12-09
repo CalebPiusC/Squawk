@@ -6,7 +6,7 @@
 
 ![Globe overview](docs/screenshot-globe.png)
 
-> Screenshots and a demo GIF live in [`docs/`](docs/) — add them after the deploy (checklist step 5): `screenshot-globe.png`, `screenshot-details.png`, `screenshot-lagos.png`, `demo.gif`.
+> More media in [`docs/`](docs/): `screenshot-details.png`, `screenshot-lagos.png`, `demo.gif`. Captured in demo mode (`/app?demo=1`) — see [docs/README.md](docs/README.md) for details and how to retake them.
 
 ## Features
 
