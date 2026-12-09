@@ -2,8 +2,7 @@
 
 **Free, installable live flight tracker on a dark 3D globe.** See planes in real time, tap any aircraft for its route, details and photo. Built as a portfolio project: zero cost, no API keys, no accounts, no backend.
 
-**Live demo:** https://squawk.vercel.app · **Live map:** https://squawk.vercel.app/app
-*(replace with your `.vercel.app` URL after deploying — see the deployment checklist below)*
+**Live demo:** https://squawk-ruddy.vercel.app · **Live map:** https://squawk-ruddy.vercel.app/app
 
 ![Globe overview](docs/screenshot-globe.png)
 
