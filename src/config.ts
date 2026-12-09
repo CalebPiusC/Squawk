@@ -42,3 +42,15 @@ export const ZOOM_FETCH_MIN = 4;
 
 /** Deep links use ?hex=. */
 export const HEX_PARAM = "hex";
+
+/** City presets (spec Section 6.9): name + lat/lon. */
+export const CITIES: Array<{ name: string; lat: number; lon: number }> = [
+  { name: "Lagos", lat: 6.58, lon: 3.32 },
+  { name: "Abuja", lat: 9.0, lon: 7.26 },
+  { name: "London", lat: 51.47, lon: -0.45 },
+  { name: "New York", lat: 40.64, lon: -73.78 },
+  { name: "Dubai", lat: 25.25, lon: 55.36 },
+  { name: "Singapore", lat: 1.36, lon: 103.99 },
+  { name: "Atlanta", lat: 33.64, lon: -84.43 },
+  { name: "Frankfurt", lat: 50.04, lon: 8.56 },
+];

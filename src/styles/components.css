@@ -153,25 +153,37 @@
   opacity: 0.88;
 }
 
-/* ---------- top bar ---------- */
-.topbar {
+/* ---------- top stack (top bar, banners, filter chips) ---------- */
+.topstack {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px
-    calc(14px + env(safe-area-inset-left, 0px));
-  background: linear-gradient(rgba(11, 13, 10, 0.92) 55%, transparent);
+  flex-direction: column;
+  gap: 8px;
   z-index: 18;
   pointer-events: none;
 }
 
+.topstack > * {
+  pointer-events: auto;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 2px
+    calc(14px + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
 .topbar a,
-.topbar button {
+.topbar button,
+.topbar input {
   pointer-events: auto;
 }
 
@@ -225,6 +237,152 @@
   50% {
     opacity: 0.35;
   }
+}
+
+/* ---------- search ---------- */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 300px;
+}
+
+.search__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  border: 1px solid transparent;
+  pointer-events: auto;
+}
+
+.search__toggle:hover {
+  color: var(--accent);
+}
+
+.search__input {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(19, 22, 18, 0.85);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.search__input::placeholder {
+  color: var(--muted);
+}
+
+.search--open .search__input,
+.search .search__input {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .search {
+    flex: 0;
+    max-width: none;
+  }
+
+  .search .search__input {
+    display: none;
+  }
+
+  .search--open .search__input {
+    display: block;
+    width: 150px;
+    flex: 1;
+  }
+}
+
+/* ---------- filter chips + presets ---------- */
+.filters,
+.presets {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px calc(14px + env(safe-area-inset-left, 0px)) 2px
+    calc(14px + env(safe-area-inset-left, 0px));
+  white-space: nowrap;
+}
+
+.filters::-webkit-scrollbar,
+.presets::-webkit-scrollbar {
+  display: none;
+}
+
+.presets {
+  position: absolute;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  max-width: min(92vw, 700px);
+  z-index: 16;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 13, 10, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 6px 10px;
+}
+
+.fchip {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(27, 31, 24, 0.85);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+  transition: color var(--ease), border-color var(--ease), background var(--ease);
+}
+
+.fchip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fchip--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+/* ---------- banner (emergency, offline) ---------- */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 14px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  animation: toast-in 200ms ease-out;
+}
+
+.banner--danger {
+  background: rgba(255, 77, 77, 0.14);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.banner--offline {
+  background: rgba(255, 176, 32, 0.12);
+  border-color: var(--mil);
+  color: var(--mil);
 }
 
 /* ---------- hint chip (e.g. zoom in to load planes) ---------- */

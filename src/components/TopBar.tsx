@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { APP_NAME } from "../config";
 import { useAppStore } from "../store";
+import SearchBar from "./SearchBar";
 
 /** Logo mark: lime plane glyph. */
 function LogoMark() {
@@ -40,6 +41,7 @@ export default function TopBar() {
         <LogoMark />
         <span className="topbar__wordmark">{APP_NAME}</span>
       </div>
+      <SearchBar />
       <div className="topbar__status">
         <span className="topbar__count mono">{planeCount} planes in view</span>
         <span className="topbar__live">

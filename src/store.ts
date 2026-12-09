@@ -1,6 +1,7 @@
 /** Small Zustand store: map handle, selection, filters, settings, status. */
 import { create } from "zustand";
 import type { Map as MLMap } from "maplibre-gl";
+import type { FilterKind } from "./lib/filters";
 import type { Plane, RouteInfo, Units } from "./types";
 
 export type Projection = "globe" | "flat";
@@ -87,6 +88,7 @@ interface AppState {
   trail: Array<[number, number]>;
   followMode: boolean;
   userLocation: { lat: number; lon: number } | null;
+  filter: FilterKind;
   toasts: Toast[];
 
   setMap: (map: MLMap | null) => void;
@@ -101,6 +103,7 @@ interface AppState {
   recordTrailPoint: (lat: number, lon: number) => void;
   setFollowMode: (followMode: boolean) => void;
   setUserLocation: (loc: { lat: number; lon: number } | null) => void;
+  setFilter: (filter: FilterKind) => void;
   pushToast: (text: string) => void;
   dismissToast: (id: number) => void;
 }
@@ -122,6 +125,7 @@ export const useAppStore = create<AppState>((set) => ({
   trail: [],
   followMode: false,
   userLocation: null,
+  filter: "all",
   toasts: [],
 
   setMap: (map) => set({ map }),
@@ -182,6 +186,7 @@ export const useAppStore = create<AppState>((set) => ({
     }),
   setFollowMode: (followMode) => set({ followMode }),
   setUserLocation: (userLocation) => set({ userLocation }),
+  setFilter: (filter) => set({ filter }),
   pushToast: (text) =>
     set((state) => {
       const id = ++toastSeq;
