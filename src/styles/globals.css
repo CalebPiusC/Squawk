@@ -89,33 +89,6 @@ a {
   font-family: var(--font-mono);
 }
 
-/* ---------- boot placeholder ---------- */
-.boot {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background:
-    radial-gradient(60% 50% at 50% 40%, rgba(200, 255, 61, 0.05), transparent 70%),
-    var(--bg);
-}
-
-.boot__name {
-  margin: 8px 0 0;
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.boot__tag {
-  margin: 0;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

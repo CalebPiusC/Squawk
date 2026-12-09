@@ -1,0 +1,154 @@
+/* ============================================================
+   Component styles
+   ============================================================ */
+
+/* ---------- app shell ---------- */
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ---------- map ---------- */
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.map__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map--message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+  z-index: 30;
+}
+
+/* ---------- controls (bottom-right, round 44px) ---------- */
+.controls {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 20;
+}
+
+.ctrl-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: rgba(19, 22, 18, 0.85);
+  border: 1px solid var(--line);
+  color: var(--text);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: color var(--ease), border-color var(--ease), transform var(--ease);
+}
+
+.ctrl-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.94);
+}
+
+/* ---------- footer attribution ---------- */
+.footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 6px 14px calc(6px + env(safe-area-inset-bottom, 0px));
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  background: linear-gradient(transparent, rgba(11, 13, 10, 0.92) 40%);
+  z-index: 15;
+  pointer-events: none;
+}
+
+.footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  pointer-events: auto;
+}
+
+.footer a:hover {
+  color: var(--accent);
+}
+
+/* ---------- toasts ---------- */
+.toasts {
+  position: absolute;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 40;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.toast {
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(27, 31, 24, 0.95);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: toast-in 200ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- generic button ---------- */
+.btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 500;
+  font-size: 14px;
+  transition: opacity var(--ease);
+}
+
+.btn:hover {
+  opacity: 0.88;
+}
