@@ -319,7 +319,7 @@ export default function DetailsPanel() {
           <Stat
             label="Squawk"
             value={shown.squawk ?? "—"}
-            sub={squawkInfo ? `⚠ ${squawkInfo}` : undefined}
+            sub={squawkInfo}
           />
           <Stat label="Status" value={shown.onGround ? "On ground" : "Airborne"} />
           {distNm !== null && (

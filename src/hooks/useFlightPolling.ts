@@ -51,6 +51,7 @@ async function fetchForViewport(map: MLMap): Promise<void> {
     add(planes);
   } else {
     // Zoom 4-6: centre + four half-way points toward the corners, staggered.
+    // Coverage is best-effort: keep partial results, only fail if all fail.
     const ne = bounds.getNorthEast();
     const sw = bounds.getSouthWest();
     const mid = (a: number, b: number): number => a + (b - a) * 0.5;
@@ -61,10 +62,18 @@ async function fetchForViewport(map: MLMap): Promise<void> {
       [mid(center.lat, sw.lat), mid(center.lng, ne.lng)],
       [mid(center.lat, sw.lat), mid(center.lng, sw.lng)],
     ];
+    let failures = 0;
     for (const [la, lo] of points) {
-      const { planes } = await fetchLiveArea(la, lo, MAX_RADIUS_NM);
-      add(planes);
+      try {
+        const { planes } = await fetchLiveArea(la, lo, MAX_RADIUS_NM);
+        add(planes);
+      } catch {
+        failures += 1;
+      }
       await sleep(STAGGER_MS);
+    }
+    if (failures === points.length) {
+      throw new Error("all point requests failed");
     }
   }
 
