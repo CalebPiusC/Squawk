@@ -1,7 +1,7 @@
 /** Small Zustand store: map handle, selection, filters, settings, status. */
 import { create } from "zustand";
 import type { Map as MLMap } from "maplibre-gl";
-import type { Units } from "./types";
+import type { Plane, Units } from "./types";
 
 export type Projection = "globe" | "flat";
 
@@ -69,12 +69,24 @@ interface AppState {
   map: MLMap | null;
   projection: Projection;
   settings: Settings;
+
+  /** Live feed state. The planes array is never subscribed to by the tree —
+   *  map layers read it via getState() at 1 Hz (spec Section 12). */
+  planes: Plane[];
+  planeCount: number;
+  lastUpdate: number | null;
+  feedError: boolean;
+  hint: string | null;
+
   selectedHex: string | null;
   toasts: Toast[];
 
   setMap: (map: MLMap | null) => void;
   setProjection: (projection: Projection) => void;
   updateSettings: (patch: Partial<Settings>) => void;
+  setFeedPlanes: (planes: Plane[]) => void;
+  setFeedError: (feedError: boolean) => void;
+  setHint: (hint: string | null) => void;
   setSelectedHex: (hex: string | null) => void;
   pushToast: (text: string) => void;
   dismissToast: (id: number) => void;
@@ -84,6 +96,13 @@ export const useAppStore = create<AppState>((set) => ({
   map: null,
   projection: loadProjection(),
   settings: loadSettings(),
+
+  planes: [],
+  planeCount: 0,
+  lastUpdate: null,
+  feedError: false,
+  hint: null,
+
   selectedHex: null,
   toasts: [],
 
@@ -98,6 +117,10 @@ export const useAppStore = create<AppState>((set) => ({
       saveSettings(settings);
       return { settings };
     }),
+  setFeedPlanes: (planes) =>
+    set({ planes, planeCount: planes.length, lastUpdate: Date.now(), feedError: false }),
+  setFeedError: (feedError) => set({ feedError }),
+  setHint: (hint) => set({ hint }),
   setSelectedHex: (selectedHex) => set({ selectedHex }),
   pushToast: (text) =>
     set((state) => {

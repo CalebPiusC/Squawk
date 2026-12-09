@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Map as MLMap } from "maplibre-gl";
+import type {
+  DataDrivenPropertyValueSpecification,
+  SymbolLayerSpecification,
+} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   DEFAULT_CENTER,
@@ -8,6 +12,7 @@ import {
   MAP_STYLE_URL,
 } from "../config";
 import { buildGraticule } from "../lib/graticule";
+import { makePlaneImage } from "../lib/planeIcon";
 import { useAppStore } from "../store";
 
 /** Subtle lime-tinted dark sky glow for globe mode (optional, guarded). */
@@ -111,6 +116,97 @@ export default function MapView() {
           "circle-stroke-color": "#0B0D0A",
           "circle-stroke-width": 2,
         },
+      });
+
+      // Aircraft layer: SDF plane icon, coloured by altitude (spec Section 6.2).
+      map.addImage("plane", makePlaneImage(64), { sdf: true });
+      map.addSource("planes", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      const commonLayout: SymbolLayerSpecification["layout"] = {
+        "icon-image": "plane",
+        "icon-rotate": ["get", "track"],
+        "icon-rotation-alignment": "map",
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+      };
+      const colorPaint: SymbolLayerSpecification["paint"] = {
+        // Emergency red, then muted when no heading, grey on ground,
+        // else the altitude ramp (spec Section 8).
+        "icon-color": [
+          "case",
+          ["get", "emergency"],
+          "#FF4D4D",
+          ["get", "noTrack"],
+          "#8A9082",
+          ["get", "onGround"],
+          "#7B8274",
+          [
+            "interpolate",
+            ["linear"],
+            ["coalesce", ["get", "altFt"], 0],
+            0,
+            "#7B8274",
+            1000,
+            "#FF9F43",
+            10000,
+            "#FFE14D",
+            20000,
+            "#C8FF3D",
+            30000,
+            "#3DFFB0",
+            40000,
+            "#3DC8FF",
+            45000,
+            "#A78BFA",
+          ],
+        ],
+      };
+      // Zoom-interpolated icon sizes (camera expressions need a cast with
+      // MapLibre's TS bindings: icon-size is typed as data-driven only).
+      const groundSize = [
+        "interpolate",
+        ["zoom"],
+        3,
+        0.2,
+        8,
+        0.36,
+        12,
+        0.58,
+      ] as unknown as DataDrivenPropertyValueSpecification<number>;
+      const airSize = [
+        "interpolate",
+        ["zoom"],
+        3,
+        0.3,
+        8,
+        0.55,
+        12,
+        0.9,
+      ] as unknown as DataDrivenPropertyValueSpecification<number>;
+      // Ground planes are grey and drawn smaller.
+      map.addLayer({
+        id: "planes-ground",
+        type: "symbol",
+        source: "planes",
+        filter: ["==", ["get", "onGround"], true],
+        layout: {
+          ...commonLayout,
+          "icon-size": groundSize,
+        },
+        paint: colorPaint,
+      });
+      map.addLayer({
+        id: "planes",
+        type: "symbol",
+        source: "planes",
+        filter: ["!=", ["get", "onGround"], true],
+        layout: {
+          ...commonLayout,
+          "icon-size": airSize,
+        },
+        paint: colorPaint,
       });
 
       // Intro animation, once per session (spec Section 6.1).
