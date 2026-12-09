@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b",
-    "check-apis": "node scripts/check-apis.mjs"
+    "check-apis": "node scripts/check-apis.mjs",
+    "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
