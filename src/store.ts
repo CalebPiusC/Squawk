@@ -1,7 +1,7 @@
 /** Small Zustand store: map handle, selection, filters, settings, status. */
 import { create } from "zustand";
 import type { Map as MLMap } from "maplibre-gl";
-import type { Plane, Units } from "./types";
+import type { Plane, RouteInfo, Units } from "./types";
 
 export type Projection = "globe" | "flat";
 
@@ -64,6 +64,9 @@ function saveProjection(projection: Projection): void {
 
 let toastSeq = 0;
 
+/** Positions recorded for the selected plane's trail (spec Section 6.5). */
+export const TRAIL_MAX_POINTS = 40;
+
 interface AppState {
   /** MapLibre instance. Never changes identity while mounted, so no re-renders. */
   map: MLMap | null;
@@ -79,15 +82,25 @@ interface AppState {
   hint: string | null;
 
   selectedHex: string | null;
+  selectedSnapshot: Plane | null;
+  selectedRoute: RouteInfo | null;
+  trail: Array<[number, number]>;
+  followMode: boolean;
+  userLocation: { lat: number; lon: number } | null;
   toasts: Toast[];
 
   setMap: (map: MLMap | null) => void;
   setProjection: (projection: Projection) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   setFeedPlanes: (planes: Plane[]) => void;
+  mergePlanes: (incoming: Plane[]) => void;
   setFeedError: (feedError: boolean) => void;
   setHint: (hint: string | null) => void;
-  setSelectedHex: (hex: string | null) => void;
+  select: (hex: string | null) => void;
+  setSelectedRoute: (route: RouteInfo | null) => void;
+  recordTrailPoint: (lat: number, lon: number) => void;
+  setFollowMode: (followMode: boolean) => void;
+  setUserLocation: (loc: { lat: number; lon: number } | null) => void;
   pushToast: (text: string) => void;
   dismissToast: (id: number) => void;
 }
@@ -104,6 +117,11 @@ export const useAppStore = create<AppState>((set) => ({
   hint: null,
 
   selectedHex: null,
+  selectedSnapshot: null,
+  selectedRoute: null,
+  trail: [],
+  followMode: false,
+  userLocation: null,
   toasts: [],
 
   setMap: (map) => set({ map }),
@@ -118,10 +136,52 @@ export const useAppStore = create<AppState>((set) => ({
       return { settings };
     }),
   setFeedPlanes: (planes) =>
-    set({ planes, planeCount: planes.length, lastUpdate: Date.now(), feedError: false }),
+    set((state) => {
+      // Keep the selected plane's last known state so the details panel can
+      // keep showing data with a 'Signal lost' tag when it leaves the feed.
+      const snap = planes.find((p) => p.hex === state.selectedHex);
+      return {
+        planes,
+        planeCount: planes.length,
+        lastUpdate: Date.now(),
+        feedError: false,
+        selectedSnapshot: snap ?? (state.selectedHex !== null ? state.selectedSnapshot : null),
+      };
+    }),
+  mergePlanes: (incoming) =>
+    set((state) => {
+      const byHex = new Map(state.planes.map((p) => [p.hex, p]));
+      for (const p of incoming) byHex.set(p.hex, p);
+      const merged = [...byHex.values()];
+      const snap = merged.find((p) => p.hex === state.selectedHex);
+      return {
+        planes: merged,
+        planeCount: merged.length,
+        selectedSnapshot: snap ?? (state.selectedHex !== null ? state.selectedSnapshot : null),
+      };
+    }),
   setFeedError: (feedError) => set({ feedError }),
   setHint: (hint) => set({ hint }),
-  setSelectedHex: (selectedHex) => set({ selectedHex }),
+  select: (hex) =>
+    set((state) => ({
+      selectedHex: hex,
+      // Reset selection-scoped state when the selection changes.
+      selectedSnapshot:
+        hex === state.selectedHex ? state.selectedSnapshot : null,
+      selectedRoute: hex === state.selectedHex ? state.selectedRoute : null,
+      trail: hex === state.selectedHex ? state.trail : [],
+      followMode: hex === state.selectedHex ? state.followMode : false,
+    })),
+  setSelectedRoute: (selectedRoute) => set({ selectedRoute }),
+  recordTrailPoint: (lat, lon) =>
+    set((state) => {
+      const last = state.trail[state.trail.length - 1];
+      if (last && last[0] === lat && last[1] === lon) return state;
+      const trail: Array<[number, number]> = [...state.trail, [lat, lon]];
+      return { trail: trail.length > TRAIL_MAX_POINTS ? trail.slice(-TRAIL_MAX_POINTS) : trail };
+    }),
+  setFollowMode: (followMode) => set({ followMode }),
+  setUserLocation: (userLocation) => set({ userLocation }),
   pushToast: (text) =>
     set((state) => {
       const id = ++toastSeq;
