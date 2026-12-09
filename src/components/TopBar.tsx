@@ -22,13 +22,13 @@ export default function TopBar() {
 
   // Tick the freshness readout once a second (local state, not the planes).
   useEffect(() => {
-    const update = (): void => {
+    const id = window.setInterval(() => {
       setAgoSec(
-        lastUpdate === null ? 0 : Math.max(0, Math.round((Date.now() - lastUpdate) / 1000))
+        lastUpdate === null
+          ? 0
+          : Math.max(0, Math.round((Date.now() - lastUpdate) / 1000))
       );
-    };
-    update();
-    const id = window.setInterval(update, 1000);
+    }, 1000);
     return () => window.clearInterval(id);
   }, [lastUpdate]);
 

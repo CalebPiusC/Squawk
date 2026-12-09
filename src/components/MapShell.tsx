@@ -1,16 +1,20 @@
 import Controls from "./Controls";
+import DetailsPanel from "./DetailsPanel";
 import Footer, { Toasts } from "./Footer";
 import MapView from "./MapView";
 import TopBar from "./TopBar";
 import { useDeadReckoning } from "../hooks/useDeadReckoning";
 import { useFlightPolling } from "../hooks/useFlightPolling";
+import { useSelection } from "../hooks/useSelection";
 import { useAppStore } from "../store";
 
-/** Live map shell: top bar, map, controls, hint chip, credits footer. */
+/** Live map shell: top bar, map, controls, details, credits footer. */
 export default function MapShell() {
   useFlightPolling();
   useDeadReckoning();
+  useSelection();
   const hint = useAppStore((s) => s.hint);
+  const selectedHex = useAppStore((s) => s.selectedHex);
 
   return (
     <div className="app">
@@ -22,6 +26,8 @@ export default function MapShell() {
         </div>
       )}
       <Controls />
+      {/* key: fresh panel state per selection */}
+      <DetailsPanel key={selectedHex ?? "none"} />
       <Footer />
       <Toasts />
     </div>

@@ -118,6 +118,61 @@ export default function MapView() {
         },
       });
 
+      // Selection ring, trail and route layers (spec Section 6.5).
+      map.addSource("trail", {
+        type: "geojson",
+        lineMetrics: true,
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "trail",
+        type: "line",
+        source: "trail",
+        layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": 2.5,
+          // Fading trail: transparent at the oldest point, lime at the newest.
+          "line-gradient": [
+            "interpolate",
+            ["linear"],
+            ["line-progress"],
+            0,
+            "rgba(200,255,61,0)",
+            1,
+            "rgba(200,255,61,0.8)",
+          ],
+        },
+      });
+      map.addSource("route-line", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "route-line",
+        type: "line",
+        source: "route-line",
+        paint: {
+          "line-color": "#C8FF3D",
+          "line-opacity": 0.35,
+          "line-width": 1.5,
+          "line-dasharray": [2, 2.5],
+        },
+      });
+      map.addSource("route-dots", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "route-dots",
+        type: "circle",
+        source: "route-dots",
+        paint: {
+          "circle-radius": 3.5,
+          "circle-color": "#C8FF3D",
+          "circle-opacity": 0.8,
+        },
+      });
+
       // Aircraft layer: SDF plane icon, coloured by altitude (spec Section 6.2).
       map.addImage("plane", makePlaneImage(64), { sdf: true });
       map.addSource("planes", {
@@ -207,6 +262,19 @@ export default function MapView() {
           "icon-size": airSize,
         },
         paint: colorPaint,
+      });
+      // Lime selection ring on the tapped plane.
+      map.addLayer({
+        id: "selection-ring",
+        type: "circle",
+        source: "planes",
+        filter: ["==", ["get", "hex"], ""],
+        paint: {
+          "circle-radius": 17,
+          "circle-color": "rgba(200,255,61,0.08)",
+          "circle-stroke-color": "#C8FF3D",
+          "circle-stroke-width": 2,
+        },
       });
 
       // Intro animation, once per session (spec Section 6.1).
