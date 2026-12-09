@@ -13,11 +13,12 @@ import {
   REQUEST_TIMEOUT_MS,
 } from "../config";
 import type { Plane, ProviderId } from "../types";
+import { timeoutSignal } from "./net";
 import { parseAircraft } from "./parse";
 
 /** Fetch JSON with an 8s timeout. 404 is a normal "unknown" answer, not an error. */
 async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  const res = await fetch(url, { signal: timeoutSignal(REQUEST_TIMEOUT_MS) });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
