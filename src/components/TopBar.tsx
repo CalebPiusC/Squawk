@@ -36,7 +36,10 @@ export default function TopBar() {
   const live = lastUpdate !== null && agoSec < 30;
 
   return (
-    <header className="topbar">
+    <>
+      {/* Thin progress line while the first data loads (spec Section 8). */}
+      {lastUpdate === null && <div className="progress-line" role="presentation" />}
+      <header className="topbar">
       <div className="topbar__logo">
         <LogoMark />
         <span className="topbar__wordmark">{APP_NAME}</span>
@@ -55,5 +58,6 @@ export default function TopBar() {
         </span>
       </div>
     </header>
+    </>
   );
 }
