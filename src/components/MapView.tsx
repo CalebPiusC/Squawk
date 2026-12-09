@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Map as MLMap } from "maplibre-gl";
+import { Map as MLMap, config as maplibreConfig } from "maplibre-gl";
 import type {
   DataDrivenPropertyValueSpecification,
   StyleSpecification,
   SymbolLayerSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import {
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
+  HEX_PARAM,
   INTRO_ZOOM,
   MAP_STYLE_URL,
 } from "../config";
@@ -16,6 +18,13 @@ import { buildGraticule } from "../lib/graticule";
 import { makePlaneImage } from "../lib/planeIcon";
 import { useAppStore } from "../store";
 import NetworkDiagnostics from "./NetworkDiagnostics";
+
+// MapLibre v6 resolves its worker bundle relative to its own module URL, which
+// breaks once Vite bundles the module into an app chunk (the worker file is
+// not next to it). Point it at the worker asset Vite emits instead — without
+// this, the map renders only its background: tiles, graticule and plane icons
+// all live in the worker.
+maplibreConfig.WORKER_URL = maplibreWorkerUrl;
 
 /** Subtle lime-tinted dark sky glow for globe mode (optional, guarded). */
 const SKY = {
@@ -205,10 +214,12 @@ function ensureOverlays(map: MLMap): void {
         ],
       ],
     };
-    // Zoom-interpolated icon sizes (camera expressions need a cast with
-    // MapLibre's TS bindings: icon-size is typed as data-driven only).
+    // Zoom-interpolated icon sizes. Camera interpolations need the ["linear"]
+    // interpolation type before the ["zoom"] input — without it the expression
+    // is invalid and every feature is silently dropped.
     const groundSize = [
       "interpolate",
+      ["linear"],
       ["zoom"],
       3,
       0.2,
@@ -219,6 +230,7 @@ function ensureOverlays(map: MLMap): void {
     ] as unknown as DataDrivenPropertyValueSpecification<number>;
     const airSize = [
       "interpolate",
+      ["linear"],
       ["zoom"],
       3,
       0.3,
@@ -332,7 +344,8 @@ export default function MapView() {
 
       ensureOverlays(map);
 
-      // Intro animation, once per session (spec Section 6.1).
+      // Intro animation, once per session (spec Section 6.1). Skipped for
+      // deep links so the fly-to of the linked plane is not interrupted.
       if (!introRan) {
         introRan = true;
         let introDone = true;
@@ -342,7 +355,8 @@ export default function MapView() {
           /* private mode: skip the intro */
         }
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!introDone && !reduced) {
+        const deepLink = new URLSearchParams(window.location.search).has(HEX_PARAM);
+        if (!introDone && !reduced && !deepLink) {
           map.jumpTo({
             center: [DEFAULT_CENTER[0], DEFAULT_CENTER[1]],
             zoom: INTRO_ZOOM,
