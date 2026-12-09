@@ -41,6 +41,41 @@ export function parseAcArray(json: unknown): Plane[] {
 let activeIdx = 0; // index into LIVE_PROVIDERS
 let consecutiveFailures = 0;
 let primaryBlockedUntil = 0;
+/** Spec 5.7: set once the serverless proxy works; used for every later call. */
+let proxyMode = false;
+
+const PROXY_ENDPOINT = "/api/flights";
+
+/** GET via the §5.7 serverless proxy. 404 is a normal "unknown" answer. */
+async function getJsonViaProxy(search: string): Promise<unknown> {
+  const res = await fetch(`${PROXY_ENDPOINT}${search}`, {
+    signal: timeoutSignal(REQUEST_TIMEOUT_MS),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`proxy HTTP ${res.status}`);
+  return res.json();
+}
+
+/** Point query through the proxy, trying both providers in order. */
+async function fetchAreaViaProxy(
+  lat: number,
+  lon: number,
+  r: number
+): Promise<FeedResult> {
+  let lastError: unknown = null;
+  for (let idx = 0; idx < LIVE_PROVIDERS.length; idx++) {
+    try {
+      const json = await getJsonViaProxy(
+        `?p=${idx}&lat=${lat}&lon=${lon}&radius=${r}`
+      );
+      noteSuccess(idx);
+      return { planes: parseAcArray(json), provider: LIVE_PROVIDERS[idx].id };
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("proxy unavailable");
+}
 
 /** Pick the provider for this attempt. */
 function pickProvider(): number {
@@ -78,6 +113,7 @@ export async function fetchLiveArea(
   radiusNm: number
 ): Promise<FeedResult> {
   const r = Math.min(MAX_RADIUS_NM, Math.max(1, Math.ceil(radiusNm)));
+  if (proxyMode) return fetchAreaViaProxy(lat, lon, r);
   const idx = pickProvider();
   const provider = LIVE_PROVIDERS[idx];
   try {
@@ -86,16 +122,32 @@ export async function fetchLiveArea(
     return { planes: parseAcArray(json), provider: provider.id };
   } catch (e) {
     noteFailure(idx);
+    // Spec 5.7: if the browser cannot reach the providers directly (CORS,
+    // bot challenges, DNS/extension filtering), switch to the same-origin
+    // serverless proxy and keep it for later rounds.
+    const viaProxy = await fetchAreaViaProxy(lat, lon, r).catch(() => null);
+    if (viaProxy) {
+      proxyMode = true;
+      return viaProxy;
+    }
     throw e;
   }
 }
 
 // ---------- single-aircraft lookups (search and deep links) ----------
 
-async function lookup(path: string): Promise<Plane[]> {
-  for (const provider of LIVE_PROVIDERS) {
+type LookupKind = "callsign" | "reg" | "hex";
+
+function lookupPath(kind: LookupKind, value: string): string {
+  return `/${kind}/${encodeURIComponent(value)}`;
+}
+
+async function lookupViaProxy(kind: LookupKind, value: string): Promise<Plane[]> {
+  for (let idx = 0; idx < LIVE_PROVIDERS.length; idx++) {
     try {
-      const json = await getJson(`${provider.base}${path}`);
+      const json = await getJsonViaProxy(
+        `?p=${idx}&kind=${kind}&value=${encodeURIComponent(value)}`
+      );
       const planes = parseAcArray(json);
       if (planes.length > 0) return planes;
     } catch {
@@ -105,16 +157,39 @@ async function lookup(path: string): Promise<Plane[]> {
   return [];
 }
 
+async function lookup(kind: LookupKind, value: string): Promise<Plane[]> {
+  if (proxyMode) return lookupViaProxy(kind, value);
+  let hadError = false;
+  for (const provider of LIVE_PROVIDERS) {
+    try {
+      const json = await getJson(`${provider.base}${lookupPath(kind, value)}`);
+      const planes = parseAcArray(json);
+      if (planes.length > 0) return planes;
+    } catch {
+      hadError = true;
+    }
+  }
+  if (hadError) {
+    // Spec 5.7 safety net for search/deep links as well.
+    const viaProxy = await lookupViaProxy(kind, value);
+    if (viaProxy.length > 0) {
+      proxyMode = true;
+      return viaProxy;
+    }
+  }
+  return [];
+}
+
 export function searchByCallsign(callsign: string): Promise<Plane[]> {
-  return lookup(`/callsign/${encodeURIComponent(callsign)}`);
+  return lookup("callsign", callsign);
 }
 
 export function searchByReg(reg: string): Promise<Plane[]> {
-  return lookup(`/reg/${encodeURIComponent(reg)}`);
+  return lookup("reg", reg);
 }
 
 export function searchByHex(hex: string): Promise<Plane[]> {
-  return lookup(`/hex/${encodeURIComponent(hex.toLowerCase())}`);
+  return lookup("hex", hex.toLowerCase());
 }
 
 /**
