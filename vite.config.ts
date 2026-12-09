@@ -7,4 +7,12 @@ export default defineConfig({
   build: {
     target: "es2022",
   },
+  server: {
+    host: "0.0.0.0",
+    allowedHosts: true,
+  },
+  preview: {
+    host: "0.0.0.0",
+    allowedHosts: true,
+  },
 });
