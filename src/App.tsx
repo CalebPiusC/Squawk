@@ -1,15 +1,15 @@
-import Controls from "./components/Controls";
-import Footer, { Toasts } from "./components/Footer";
-import MapView from "./components/MapView";
+import LandingPage from "./landing/LandingPage";
+import MapShell from "./components/MapShell";
 
-/** App shell: map fills the screen, controls bottom-right, credits footer. */
+/**
+ * Tiny path router: the landing page lives at / and the live map at /app.
+ * Deep links (?hex=) always open the map. No router dependency needed.
+ */
+function isMapPath(): boolean {
+  const path = window.location.pathname;
+  return path.startsWith("/app") || window.location.search.includes("hex=");
+}
+
 export default function App() {
-  return (
-    <div className="app">
-      <MapView />
-      <Controls />
-      <Footer />
-      <Toasts />
-    </div>
-  );
+  return isMapPath() ? <MapShell /> : <LandingPage />;
 }
