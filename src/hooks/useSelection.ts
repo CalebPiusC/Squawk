@@ -85,7 +85,12 @@ export function useSelection(): void {
     const url = new URL(window.location.href);
     if (selectedHex) url.searchParams.set(HEX_PARAM, selectedHex);
     else url.searchParams.delete(HEX_PARAM);
-    window.history.replaceState(window.history.state, "", url);
+    try {
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      // Sandboxed preview iframes can forbid history writes — the app
+      // keeps working, only the shareable URL sync is skipped.
+    }
   }, [selectedHex]);
 
   // Deep link on load: ?hex= -> look up, fly to, select. Silently ignore misses.
