@@ -1,0 +1,126 @@
+/* ============================================================
+   Squawk design tokens + base styles (spec Section 8)
+   ============================================================ */
+
+:root {
+  --bg: #0b0d0a;
+  --surface: #131612;
+  --surface-2: #1b1f18;
+  --line: #2a2f25;
+  --text: #e8ebe4;
+  --muted: #8a9082;
+  --accent: #c8ff3d;
+  --danger: #ff4d4d;
+  --mil: #ffb020;
+
+  --font-text: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+
+  --ease: 200ms ease-out;
+
+  /* Altitude ramp (feet) */
+  --alt-ground: #7b8274;
+  --alt-1k: #ff9f43;
+  --alt-10k: #ffe14d;
+  --alt-20k: #c8ff3d;
+  --alt-30k: #3dffb0;
+  --alt-40k: #3dc8ff;
+  --alt-45k: #a78bfa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+input {
+  font-family: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Small uppercase labels */
+.label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* Numbers, callsigns, codes */
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* ---------- boot placeholder ---------- */
+.boot {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background:
+    radial-gradient(60% 50% at 50% 40%, rgba(200, 255, 61, 0.05), transparent 70%),
+    var(--bg);
+}
+
+.boot__name {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.boot__tag {
+  margin: 0;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
