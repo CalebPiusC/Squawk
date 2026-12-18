@@ -46,7 +46,7 @@ export default function LandingPage() {
   return (
     <div className="landing">
       <header className="nav">
-        <a className="nav__side" href="/app">
+        <a className="nav__cta" href="/app">
           Open map
         </a>
         <a className="nav__logo" href="/" aria-label={`${APP_NAME} home`}>
@@ -72,35 +72,47 @@ export default function LandingPage() {
           <HeroGlobe />
         </div>
 
-        <h1 className="hero__title">
-          <span className="hero__title-light">Every plane in the sky,</span>
-          <span className="hero__title-bold">
-            live on <span className="hero__title-mono">{APP_NAME}</span>.
-          </span>
-        </h1>
+        <div className="hero__content">
+          <p className="hero__eyebrow mono">
+            <span className="hero__eyebrow-dot" aria-hidden="true" />
+            Live ADS-B traffic
+          </p>
 
-        <dl className="hero__stats">
-          <div>
-            <dt className="hero__stat-value">10s</dt>
-            <dd className="hero__stat-label">Update rate</dd>
-          </div>
-          <div>
-            <dt className="hero__stat-value">250nm</dt>
-            <dd className="hero__stat-label">Live radius</dd>
-          </div>
-          <div>
-            <dt className="hero__stat-value">0</dt>
-            <dd className="hero__stat-label">Cost &amp; keys</dd>
-          </div>
-        </dl>
+          <h1 className="hero__title">
+            <span className="hero__title-light">Every plane in the sky,</span>
+            <span className="hero__title-bold">
+              live on <span className="hero__title-mono">{APP_NAME}</span>.
+            </span>
+          </h1>
 
-        <div className="hero__cta">
-          <a className="btn" href="/app">
-            Open live map
-          </a>
-          <a className="btn btn--ghost" href={GITHUB_URL} target="_blank" rel="noreferrer">
-            View source
-          </a>
+          <dl className="hero__stats">
+            <div className="hero__stat">
+              <dt className="hero__stat-value">10s</dt>
+              <dd className="hero__stat-label">Update rate</dd>
+            </div>
+            <div className="hero__stat">
+              <dt className="hero__stat-value">250nm</dt>
+              <dd className="hero__stat-label">Live radius</dd>
+            </div>
+            <div className="hero__stat">
+              <dt className="hero__stat-value">0</dt>
+              <dd className="hero__stat-label">Cost &amp; keys</dd>
+            </div>
+          </dl>
+
+          <div className="hero__cta">
+            <a className="btn" href="/app">
+              Open live map
+            </a>
+            <a
+              className="btn btn--ghost"
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View source
+            </a>
+          </div>
         </div>
 
         <Ticker />

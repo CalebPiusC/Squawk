@@ -70,29 +70,43 @@ function Marker({
   lat,
   label,
   icon,
+  delay = 0,
 }: {
   lon: number;
   lat: number;
   label: string;
   icon: "plane" | "dot";
+  delay?: number;
 }) {
   const p = project(lon, lat);
   if (!p.visible) return null;
   return (
     <g transform={`translate(${p.x} ${p.y})`} className="hg-marker">
-      <circle r="22" className="hg-marker__ring" />
-      <circle r="4" className="hg-marker__dot" />
+      <circle
+        r="18"
+        className="hg-marker__pulse"
+        style={{ animationDelay: `${delay}s` }}
+      />
+      <circle r="18" className="hg-marker__ring" />
+      <circle r="3.5" className="hg-marker__dot" />
       {icon === "plane" ? (
-        <g transform="translate(-7 -7) scale(0.58)">
+        <g transform="translate(-8.5 -8.5) scale(0.7)">
           <path
             fill="var(--accent)"
             d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
           />
         </g>
       ) : null}
-      <g transform="translate(30 -10)">
-        <rect x="0" y="-14" width={label.length * 7.6 + 16} height="24" rx="12" className="hg-chip" />
-        <text x="8" y="2" className="hg-chip__text">
+      <g transform="translate(26 -9)">
+        <rect
+          x="0"
+          y="-13"
+          width={label.length * 8.2 + 18}
+          height="22"
+          rx="11"
+          className="hg-chip"
+        />
+        <text x="9" y="2" className="hg-chip__text">
           {label}
         </text>
       </g>
@@ -109,6 +123,7 @@ export default function HeroGlobe() {
     <svg
       className="hero-globe"
       viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`}
+      shapeRendering="geometricPrecision"
       role="img"
       aria-label="Wireframe globe with live flight markers"
     >
@@ -122,10 +137,10 @@ export default function HeroGlobe() {
 
       {/* Sphere */}
       <circle r={R} fill="url(#hg-shade)" />
-      <circle r={R} fill="none" stroke="rgba(232,235,228,0.22)" strokeWidth="1" />
+      <circle r={R} fill="none" stroke="rgba(232,235,228,0.18)" strokeWidth="1" />
 
-      {/* Graticule */}
-      <g stroke="rgba(232,235,228,0.16)" strokeWidth="0.8" fill="none">
+      {/* Graticule — quiet enough to read as structure, not noise */}
+      <g stroke="rgba(232,235,228,0.11)" strokeWidth="0.7" fill="none">
         {GRATICULE_PATHS.map((d, i) => (
           <path key={i} d={d} />
         ))}
@@ -143,7 +158,7 @@ export default function HeroGlobe() {
       />
 
       <Marker lon={-0.45} lat={51.47} label="BAW12 · FL350" icon="plane" />
-      <Marker lon={3.32} lat={6.58} label="5N-BCT · 485 kt" icon="dot" />
+      <Marker lon={3.32} lat={6.58} label="5N-BCT · 485 kt" icon="dot" delay={1.6} />
     </svg>
   );
 }
